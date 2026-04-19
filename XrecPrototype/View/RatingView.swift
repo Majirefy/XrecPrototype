@@ -21,22 +21,30 @@ struct RatingView: View {
     var onColor = Color.red
     
     var body: some View {
-        HStack {
+        HStack(spacing: 8) {
             if !label.isEmpty {
                 Text(label)
+                    .font(.headline)
             }
             
-            ForEach(1..<maximumRating + 1, id: \.self) { number in
+            ForEach(1...maximumRating, id: \.self) { number in
                 Button {
-                    withAnimation {
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
                         rating = number
                     }
                 } label: {
                     image(for: number)
+                        .symbolVariant(number > rating ? .slash : .none)
                         .foregroundStyle(number > rating ? offColor : onColor)
+                        .font(.title2)
+                        .accessibilityLabel("\(number) out of \(maximumRating) stars")
                 }
+                .buttonStyle(.plain)
             }
         }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(label.isEmpty ? "Rating" : label)
+        .accessibilityValue("\(rating) out of \(maximumRating)")
     }
     
     private func image(for number: Int) -> Image {
@@ -50,4 +58,5 @@ struct RatingView: View {
 
 #Preview {
     RatingView(rating: .constant(4))
+        .padding()
 }

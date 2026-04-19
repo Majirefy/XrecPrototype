@@ -11,12 +11,11 @@ struct WeeklyCalendarView: View {
     @State private var currentDate = Date.now
     @State private var selectedDate: Date = Date.now
     
-    
     @ScaledMetric private var selectedCircleSize = 40
     @ScaledMetric private var badgeCircleSize = 20
     @ScaledMetric private var badgeOffset = 15
     
-    private let dateFormatter: DateFormatter = DateFormatter()
+    private let dateFormatter: DateFormatter = .init()
     
     // 当前日期所在周的日期数组
     private var weekDates: [Date] {
@@ -25,34 +24,33 @@ struct WeeklyCalendarView: View {
     }
     
     var body: some View {
-        VStack {
-            HStack {
+        VStack(spacing: 16) {
+            HStack(spacing: 0) {
                 ForEach(Date.weekDates(for: currentDate), id: \.self) { date in
-                    Spacer()
-                    WeeklyCalendarDayView(date: date, badgeNumber: 3, isSelected: Calendar.current.isDate(selectedDate, inSameDayAs: date))
-                        .onTapGesture {
-                            withAnimation {
-                                selectedDate = date
-                            }
+                    WeeklyCalendarDayView(
+                        date: date,
+                        badgeNumber: 3,
+                        isSelected: Calendar.current.isDate(selectedDate, inSameDayAs: date)
+                    )
+                    .onTapGesture {
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                            selectedDate = date
                         }
-                    Spacer()
+                    }
+                    .transition(.scale.combined(with: .opacity))
                 }
             }
             .gesture(
                 DragGesture(minimumDistance: 50, coordinateSpace: .local)
-                    .onEnded({ value in
+                    .onEnded { value in
                         if abs(value.translation.width) > abs(value.translation.height) {
                             if value.translation.width < 0 {
-                                withAnimation {
-                                    changeWeek(by: 1)
-                                }
+                                changeWeek(by: 1)
                             } else if value.translation.width > 0 {
-                                withAnimation {
-                                    changeWeek(by: -1)
-                                }
+                                changeWeek(by: -1)
                             }
                         }
-                    })
+                    }
             )
         }
         .padding()
@@ -60,14 +58,14 @@ struct WeeklyCalendarView: View {
     
     // 改变周数
     private func changeWeek(by offset: Int) {
-        guard let newDate = Calendar.current.date(byAdding: .weekOfYear, value: offset, to: currentDate) else { return }
-        currentDate = newDate
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+            guard let newDate = Calendar.current.date(byAdding: .weekOfYear, value: offset, to: currentDate) else { return }
+            currentDate = newDate
+        }
     }
 }
 
-struct HorizontalCalendarView_Previews: PreviewProvider {
-    static var previews: some View {
-        WeeklyCalendarView()
-            .environment(\.locale, .init(identifier: "zh_CN"))
-    }
+#Preview {
+    WeeklyCalendarView()
+        .environment(\.locale, .init(identifier: "zh_CN"))
 }
