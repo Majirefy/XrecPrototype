@@ -1,0 +1,24 @@
+```
+# Xcode
+*.xcodeproj/
+*.xcworkspace/
+*.swiftmodule/
+*.swo/
+*.swp/
+
+# Build artifacts
+build/
+DerivedData/
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.DS_Store
+
+# Environment
+.env
+.env.local
+*.env.*
+```

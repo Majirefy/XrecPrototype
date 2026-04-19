@@ -10,43 +10,57 @@ import SwiftUI
 struct ActivityRecordRowView: View {
     @Bindable var activity: Activity
     
-    @ScaledMetric private var lableWidth = 10
+    @ScaledMetric private var labelWidth = 10
     @ScaledMetric private var labelHeight = 100
     @ScaledMetric private var durationFontSize = 60
     
     var body: some View {
-        HStack {
+        HStack(spacing: 12) {
             Rectangle()
                 .foregroundStyle(activity.activityType.color)
-                .frame(width: lableWidth, height: labelHeight)
-            VStack(alignment: .leading) {
-                Text("Sex")
+                .frame(width: labelWidth, height: labelHeight)
+            
+            VStack(alignment: .leading, spacing: 4) {
+                Text(activity.activityType.rawValue)
                     .font(.largeTitle)
                     .bold()
+                
                 Label("\(activity.startTime.shortFormattedTime) - \(activity.endTime.shortFormattedTime)", systemImage: "clock")
                     .foregroundStyle(.secondary)
+                    .font(.subheadline)
+                
                 RatingView(rating: $activity.rating)
                     .padding(.top, 2)
                     .disabled(true)
             }
+            
             Spacer()
+            
             VStack(alignment: .center, spacing: 0) {
                 Text("\(activity.duration)")
                     .font(.system(size: durationFontSize, design: .monospaced))
                     .bold()
+                    .minimumScaleFactor(0.5)
+                
                 Text("min")
                     .font(.headline)
+                    .foregroundStyle(.secondary)
             }
-            .padding(.horizontal)
+            .padding(.horizontal, 8)
         }
-        .clipShape(RoundedRectangle(cornerRadius: lableWidth / 2))
+        .padding(.vertical, 8)
+        .padding(.horizontal, 12)
+        .background(Color.clear)
+        .clipShape(RoundedRectangle(cornerRadius: labelWidth / 2, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: lableWidth / 2)
+            RoundedRectangle(cornerRadius: labelWidth / 2, style: .continuous)
                 .stroke(activity.activityType.color, lineWidth: 2)
         }
+        .contentShape(Rectangle())
     }
 }
 
 #Preview(traits: .sizeThatFitsLayout) {
     ActivityRecordRowView(activity: Activity())
+        .padding()
 }
